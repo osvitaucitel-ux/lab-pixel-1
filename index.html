@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>PixelLab — графічний редактор</title>
+<meta name="claude:search" content="Дитячий піксельний графічний редактор. Малюй кольорові клітинки олівцем, гумкою, заливкою та піпеткою, змінюй розмір аркуша і лічильники клітинок. Яскравий мультяшний стиль, вкладки Файл, Основне, Вигляд.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff3c4;--card:#ffffff;--ink:#3b2a63;--tab:#ffd6e8;--tabon:#ff7ab8;--btn:#e4d4ff;--btnon:#9b6bff;--line:#3b2a63;--sheet:#fffdf5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2147;--card:#3a2f63;--ink:#fff4d6;--tab:#5a3d7a;--tabon:#ff7ab8;--btn:#e4d4ff;--btnon:#9b6bff;--line:#fff4d6;--sheet:#2a2147}}
+:root[data-theme="dark"]{--bg:#2a2147;--card:#3a2f63;--ink:#fff4d6;--tab:#5a3d7a;--tabon:#ff7ab8;--btn:#e4d4ff;--btnon:#9b6bff;--line:#fff4d6;--sheet:#2a2147}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE","Marker Felt","Trebuchet MS",sans-serif;display:flex;flex-direction:row;font-size:16px;overflow:hidden}
+.side{flex:0 0 33.333%;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:10px}
+.stage{flex:1 1 66.667%;min-width:0;min-height:0;display:flex;flex-direction:column}
+@media (max-aspect-ratio:1/1){body{flex-direction:column}.side{flex:0 0 33.333%}.stage{flex:1 1 66.667%}}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px 0}
+h1{margin:0;font-size:28px;letter-spacing:1px}
+h1 span{display:inline-block;animation:w 2s infinite}
+@keyframes w{50%{transform:rotate(12deg) scale(1.15)}}
+.tabs{display:flex;gap:6px;padding:8px 14px 0;align-items:flex-end}
+.logo{align-self:center;font-weight:900;font-size:26px;letter-spacing:1px;margin-right:12px;white-space:nowrap}
+.logo span{display:inline-block;animation:w 2s infinite}
+.logo i{font-style:normal;-webkit-text-stroke:1px var(--line)}
+.tab{border:3px solid var(--line);border-bottom:none;border-radius:16px 16px 0 0;background:var(--tab);color:var(--ink);font:inherit;font-weight:700;padding:8px 18px;cursor:pointer}
+.tab{display:none!important}
+.tab.on{background:var(--tabon);color:#fff;transform:translateY(2px)}
+.ribbon{margin:0 14px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:14px;align-items:stretch;flex:1 0 auto}
+.panel{display:contents}
+#gSave{order:-2}
+#main .grp{order:-1}
+
+.grp{display:flex;flex-direction:column;gap:6px;padding:6px 10px;border:3px dashed var(--line);border-radius:14px}
+.grp b{font-size:12px;opacity:.8;text-align:center}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button.b{font:inherit;font-size:13px;font-weight:700;color:#3b2a63;background:var(--btn);border:2px solid var(--line);border-radius:10px;padding:3px 6px;cursor:pointer;min-width:0;min-height:36px;flex:1 1 64px;box-shadow:0 2px 0 var(--line)}
+.row>span{flex:0 0 auto}
+#sz{font:inherit;font-weight:700;width:100%;text-align:center;padding:6px;border:2px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink)}
+button.b:active{transform:translateY(2px);box-shadow:none}
+button.b.on{background:var(--btnon);color:#fff}
+button.b .e{font-size:18px;display:block;line-height:1}
+button.b small{font-size:10px;display:block}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:6px;flex:1 1 100%}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:4px solid #ff7ab8;outline-offset:1px;transform:scale(1.15)}
+input[type=color]{width:44px;height:44px;border:3px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+input[type=number]{font:inherit;flex:1 1 0;min-width:0;width:60px;padding:6px;border:3px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font-weight:700;text-align:center}
+input[type=range]{flex:1 1 80px;min-width:0}
+.cur{width:44px;height:44px;border-radius:12px;border:3px solid var(--line)}
+.work{flex:1;min-height:0;margin:12px 14px 6px;background:var(--card);border:3px solid var(--line);border-radius:18px;overflow:auto;padding:12px;display:flex}
+.work canvas{margin:auto;touch-action:none;cursor:crosshair;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.2);flex:none}
+.status{padding:2px 18px 10px;font-weight:700;display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.foot{text-align:center;padding:0 14px 10px;font-size:13px;font-weight:700;opacity:.85}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:16px;max-width:92vw;max-height:90vh;overflow:auto;text-align:center}
+.box img{image-rendering:pixelated;max-width:100%;max-height:50vh;border:3px solid var(--line);background:#fff}
+</style>
+</head>
+<body>
+<aside class="side">
+<div class="tabs"><div class="logo"><span>🎨</span> <i style="color:#ff7ab8">Pixel</i><i style="color:#4cc3ff">Lab</i></div>
+<button class="tab on" data-t="main" title="Основне">⭐ </button>
+</div>
+<div class="ribbon">
+<div class="panel" id="file">
+<div class="grp"><b>Аркуш</b><div class="row">
+<button class="b" id="bNew"><span class="e">📄</span><small>Новий</small></button>
+<button class="b" id="bClear"><span class="e">🧽</span><small>Очистити</small></button>
+</div></div>
+<div class="grp" id="gSave"><b>Збереження</b><div class="row">
+<button class="b" id="bOpen" title="Відкрити збережений малюнок і продовжити роботу"><span class="e">📂</span><small>Відкрити</small></button>
+<button class="b" id="bExp"><span class="e">🖼️</span><small>Картинка PNG</small></button>
+<button class="b" id="bExpJ" title="Зберегти як JPG"><span class="e">📷</span><small>Картинка JPG</small></button>
+</div></div>
+</div>
+<div class="panel on" id="main">
+<div class="grp"><b>Інструменти</b><div class="row" id="tools">
+<button class="b on" data-tool="pen"><span class="e">✏️</span><small>Олівець</small></button>
+<button class="b" data-tool="eraser"><span class="e">🧼</span><small>Гумка</small></button>
+<button class="b" data-tool="fill"><span class="e">🪣</span><small>Заливка</small></button>
+<button class="b" data-tool="pick"><span class="e">💧</span><small>Піпетка</small></button>
+<button class="b" data-tool="zoom"><span class="e">🔍</span><small>Масштаб</small></button>
+</div></div>
+<div class="grp"><b>Палітра</b><div class="row"><div class="pal" id="pal"></div>
+<div style="display:flex;align-items:center;gap:8px;width:100%"><div class="cur" id="cur" title="Обраний колір" style="flex:1"></div><input type="color" id="custom" value="#ff4d4d" title="Свій колір"></div></div></div>
+<div class="grp"><b>Розмір пензлика</b><div class="row" id="sizes">
+<button class="b on" data-s="1"><span class="e">▪️</span><small>Маленький</small></button>
+<button class="b" data-s="2"><span class="e">◼️</span><small>Середній</small></button>
+<button class="b" data-s="3"><span class="e">⬛</span><small>Великий</small></button>
+</div></div>
+<div class="grp"><b>Дії</b><div class="row">
+<button class="b" id="bUndo"><span class="e">↩️</span><small>Назад</small></button>
+<button class="b" id="bRedo"><span class="e">↪️</span><small>Вперед</small></button>
+</div></div>
+</div>
+<div class="panel" id="view">
+<div class="grp"><b>Розмір аркуша (клітинок)</b><div class="row">
+<span>↔️</span><button class="b" id="wm">−</button><button class="b" id="wp">+</button>
+<span>↕️</span><button class="b" id="hm">−</button><button class="b" id="hp">+</button>
+</div><div class="row"><input id="sz" readonly aria-label="Розмір аркуша"></div><div class="row"><input type="number" id="wi" min="1" max="100" title="Ширина (1–100)" placeholder="Ширина"><input type="number" id="hi" min="1" max="100" title="Висота (1–100)" placeholder="Висота"><button class="b" id="bApply" title="Застосувати розмір">✔️ Задати</button></div><div class="row" id="presets" style="display:none">
+
+</div></div>
+<div class="grp"><b>Масштаб клітинки</b><div class="row"><span>🔍</span><input type="range" id="zoom" min="8" max="48" value="24"><span id="zv">24</span></div></div>
+<div class="grp"><b>Показати</b><div class="row">
+<button class="b on" id="tGrid"><span class="e">▦</span><small>Сітка</small></button>
+<button class="b on" id="tCnt"><span class="e">🔢</span><small>Лічильники</small></button>
+</div></div>
+</div>
+</div>
+</aside><main class="stage"><div class="work" id="work"><canvas id="cv"></canvas></div>
+<div class="status"><span id="stSize"></span><span id="stPos">Клітинка: —</span><span id="stTool"></span><span id="stSave"></span></div>
+<div class="foot">Створено © Людмила Дроненко</div>
+</main>
+<div class="modal" id="openModal"><div class="box" style="min-width:min(320px,86vw)"><h3 style="margin-top:0">📂 Відкрити малюнок</h3><div id="openInfo" style="margin-bottom:10px"></div><div style="display:flex;flex-direction:column;gap:8px"><button class="b" id="bCont" style="flex:0 0 auto">🎨 Продовжити збережений малюнок</button><button class="b" id="bFile" style="flex:0 0 auto">🖼️ Відкрити з файлу PNG або JPG</button><button class="b" id="oClose" style="flex:0 0 auto">Закрити</button></div><input type="file" id="fOpen" accept="image/*" hidden></div></div>
+<div class="modal" id="modal"><div class="box"><h3 style="margin-top:0">🖼️ Твій малюнок</h3><img id="expImg" alt="Малюнок"><p>Натисни на картинку й утримуй (або правою кнопкою миші), щоб зберегти її.</p><button class="b" id="mClose">Готово ✅</button></div></div>
+<script>
+(function(){
+var COLORS=['#ff4d4d','#ff914d','#ffd93d','#9be564','#2ecc71','#1abc9c','#4cc3ff','#3b82f6','#7c5cff','#c77dff','#ff7ab8','#ff9ecd','#8b5a2b','#d2a679','#ffffff','#cfcfcf','#888888','#444444','#111111','#f5deb3'];
+var S={w:16,h:16,zoom:24,grid:true,cnt:true,tool:'pen',color:'#ff4d4d',size:1};
+var data=mk(16,16),undo=[],redo=[],painting=false;
+var KEY='pixel:save',timer;
+function store(){try{var any=data.some(function(r){return r.some(Boolean)});if(!any)return;localStorage.setItem(KEY,JSON.stringify({d:data,zoom:S.zoom,t:Date.now()}));$('stSave').textContent='💾 Збережено автоматично'}catch(_){}}
+function later(){clearTimeout(timer);timer=setTimeout(store,400)}
+function restore(){try{var s=localStorage.getItem(KEY)||localStorage.getItem('pixel:prev');if(!s)return false;var o=JSON.parse(s);if(!o||!o.d||!o.d.length||!o.d[0].length)return false;data=o.d;S.h=data.length;S.w=data[0].length;if(o.zoom)S.zoom=o.zoom;sync();draw();return true}catch(_){return false}}
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var NAMES={pen:'Олівець',eraser:'Гумка',fill:'Заливка',pick:'Піпетка',zoom:'Масштаб'};
+function $(i){return document.getElementById(i)}
+function mk(w,h){var a=[];for(var y=0;y<h;y++){a.push(new Array(w).fill(null))}return a}
+function M(){return S.cnt?28:0}
+function snap(){undo.push(JSON.stringify(data));if(undo.length>60)undo.shift();redo=[]}
+function load(s){data=JSON.parse(s);S.h=data.length;S.w=data[0].length;sync();draw()}
+function draw(){
+var z=S.zoom,m=M();cv.width=m+S.w*z;cv.height=m+S.h*z;
+var cs=getComputedStyle(document.documentElement);
+var ink=cs.getPropertyValue('--ink').trim()||'#3b2a63',sheet=cs.getPropertyValue('--sheet').trim()||'#fffdf5';
+ctx.fillStyle=sheet;ctx.fillRect(m,m,S.w*z,S.h*z);
+for(var y=0;y<S.h;y++)for(var x=0;x<S.w;x++){var c=data[y][x];if(c){ctx.fillStyle=c;ctx.fillRect(m+x*z,m+y*z,z,z)}}
+if(S.grid){ctx.strokeStyle='rgba(120,100,160,.45)';ctx.lineWidth=1;ctx.beginPath();
+for(var i=0;i<=S.w;i++){ctx.moveTo(m+i*z+.5,m);ctx.lineTo(m+i*z+.5,m+S.h*z)}
+for(var j=0;j<=S.h;j++){ctx.moveTo(m,m+j*z+.5);ctx.lineTo(m+S.w*z,m+j*z+.5)}ctx.stroke()}
+ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(m,m,S.w*z,S.h*z);
+if(S.cnt){ctx.fillStyle=ink;ctx.font='bold '+Math.max(9,Math.min(13,z*.5))+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+var step=z>=18?1:(z>=12?2:5);
+for(var a=0;a<S.w;a++){if((a+1)%step===0||a===0)ctx.fillText(a+1,m+a*z+z/2,m/2)}
+for(var b=0;b<S.h;b++){if((b+1)%step===0||b===0)ctx.fillText(b+1,m/2,m+b*z+z/2)}}
+later()}
+function sync(){$('sz').value=S.w+' × '+S.h;$('wi').value=S.w;$('hi').value=S.h;$('zv').textContent=S.zoom;$('zoom').value=S.zoom;
+$('stSize').textContent='Аркуш: '+S.w+' × '+S.h+' клітинок';$('stTool').textContent='Інструмент: '+NAMES[S.tool];
+$('cur').style.background=S.color;
+[].forEach.call(document.querySelectorAll('.sw'),function(e){e.classList.toggle('on',e.dataset.c===S.color)})}
+function resize(w,h){w=Math.max(1,Math.min(100,w|0));h=Math.max(1,Math.min(100,h|0));if(w===S.w&&h===S.h){sync();return}
+snap();var n=mk(w,h);for(var y=0;y<Math.min(h,S.h);y++)for(var x=0;x<Math.min(w,S.w);x++)n[y][x]=data[y][x];
+data=n;S.w=w;S.h=h;sync();draw()}
+function cell(e){var r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height;
+var x=Math.floor(((e.clientX-r.left)*sx-M())/S.zoom),y=Math.floor(((e.clientY-r.top)*sy-M())/S.zoom);
+return(x>=0&&y>=0&&x<S.w&&y<S.h)?[x,y]:null}
+function stamp(x,y,col){var n=S.size,o=Math.floor((n-1)/2);
+for(var j=0;j<n;j++)for(var i=0;i<n;i++){var xx=x-o+i,yy=y-o+j;if(xx>=0&&yy>=0&&xx<S.w&&yy<S.h)data[yy][xx]=col}}
+function flood(x,y,col){var t=data[y][x];if(t===col)return;var st=[[x,y]];
+while(st.length){var p=st.pop(),px=p[0],py=p[1];if(px<0||py<0||px>=S.w||py>=S.h||data[py][px]!==t)continue;
+data[py][px]=col;st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1])}}
+function act(c){if(!c)return;var x=c[0],y=c[1];
+if(S.tool==='pen')stamp(x,y,S.color);else if(S.tool==='eraser')stamp(x,y,null);
+else if(S.tool==='fill')flood(x,y,S.color);
+else if(S.tool==='pick'){var v=data[y][x];if(v){S.color=v;sync()}}
+draw()}
+function zoomAt(e,c,d){var w=$('work'),nz=Math.max(8,Math.min(48,S.zoom+d*4));if(nz===S.zoom)return;S.zoom=nz;sync();draw();var r=cv.getBoundingClientRect();w.scrollLeft+=r.left+(M()+(c[0]+.5)*nz)-e.clientX;w.scrollTop+=r.top+(M()+(c[1]+.5)*nz)-e.clientY}
+cv.addEventListener('contextmenu',function(e){if(S.tool==='zoom')e.preventDefault()});
+cv.addEventListener('pointerdown',function(e){var c=cell(e);if(!c)return;e.preventDefault();
+if(S.tool==='zoom'){zoomAt(e,c,(e.shiftKey||e.button===2)?-1:1);return}
+if(S.tool!=='pick')snap();painting=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}act(c);
+if(S.tool==='fill'||S.tool==='pick')painting=false});
+cv.addEventListener('pointermove',function(e){var c=cell(e);$('stPos').textContent=c?'Клітинка: '+(c[0]+1)+', '+(c[1]+1):'Клітинка: —';
+if(painting&&(S.tool==='pen'||S.tool==='eraser'))act(c)});
+['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){painting=false})});
+// tabs
+// palette
+var pal=$('pal');COLORS.forEach(function(c){var b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.title=c;
+b.onclick=function(){S.color=c;if(S.tool==='eraser'||S.tool==='pick'){setTool('pen')}$('custom').value=c;sync()};pal.appendChild(b)});
+$('custom').oninput=function(e){S.color=e.target.value;if(S.tool==='eraser')setTool('pen');sync()};
+function setTool(t){S.tool=t;cv.style.cursor=t==='zoom'?'zoom-in':'crosshair';[].forEach.call(document.querySelectorAll('#tools .b'),function(b){b.classList.toggle('on',b.dataset.tool===t)});sync()}
+[].forEach.call(document.querySelectorAll('#tools .b'),function(b){b.onclick=function(){setTool(b.dataset.tool)}});
+[].forEach.call(document.querySelectorAll('#sizes .b'),function(b){b.onclick=function(){S.size=+b.dataset.s;
+[].forEach.call(document.querySelectorAll('#sizes .b'),function(x){x.classList.toggle('on',x===b)})}});
+$('bUndo').onclick=function(){if(!undo.length)return;redo.push(JSON.stringify(data));load(undo.pop())};
+$('bRedo').onclick=function(){if(!redo.length)return;undo.push(JSON.stringify(data));load(redo.pop())};
+// file
+$('bNew').onclick=function(){snap();data=mk(16,16);S.w=16;S.h=16;sync();draw()};
+$('bClear').onclick=function(){snap();data=mk(S.w,S.h);draw()};
+function exp(fmt){var k=12,c=document.createElement('canvas');c.width=S.w*k;c.height=S.h*k;var g=c.getContext('2d');
+g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+for(var y=0;y<S.h;y++)for(var x=0;x<S.w;x++){if(data[y][x]){g.fillStyle=data[y][x];g.fillRect(x*k,y*k,k,k)}}
+$('expImg').src=c.toDataURL(fmt==='jpg'?'image/jpeg':'image/png',0.95);$('modal').classList.add('on')}
+$('bExp').onclick=function(){exp('png')};$('bExpJ').onclick=function(){exp('jpg')};
+$('mClose').onclick=function(){$('modal').classList.remove('on')};
+// view
+$('wm').onclick=function(){resize(S.w-1,S.h)};$('wp').onclick=function(){resize(S.w+1,S.h)};
+$('hm').onclick=function(){resize(S.w,S.h-1)};$('hp').onclick=function(){resize(S.w,S.h+1)};
+
+
+function ap(){resize(+$('wi').value||S.w,+$('hi').value||S.h)}$('bApply').onclick=ap;['wi','hi'].forEach(function(i){$(i).onchange=ap;$(i).onkeydown=function(e){if(e.key==='Enter')ap()}});
+$('zoom').oninput=function(){S.zoom=+$('zoom').value;sync();draw()};
+$('tGrid').onclick=function(){S.grid=!S.grid;this.classList.toggle('on',S.grid);draw()};
+$('tCnt').onclick=function(){S.cnt=!S.cnt;this.classList.toggle('on',S.cnt);draw()};
+var TT={pen:'Олівець — малювати клітинки',eraser:'Гумка — стирати клітинки',fill:'Заливка — залити область одним кольором',pick:'Піпетка — взяти колір з малюнка',zoom:'Масштаб полотна — клік збільшує, Shift або права кнопка зменшує'};
+[].forEach.call(document.querySelectorAll('#tools .b'),function(b){b.title=TT[b.dataset.tool]});
+var ST={1:'Маленький пензлик (1 клітинка)',2:'Середній пензлик (2×2)',3:'Великий пензлик (3×3)'};
+[].forEach.call(document.querySelectorAll('#sizes .b'),function(b){b.title=ST[b.dataset.s]});
+var T2={bUndo:'Скасувати дію',bRedo:'Повернути дію',bNew:'Новий аркуш 16×16',bClear:'Очистити аркуш',bExp:'Зберегти як PNG',wm:'Зменшити ширину',wp:'Збільшити ширину',hm:'Зменшити висоту',hp:'Збільшити висоту',tGrid:'Показати або сховати сітку',tCnt:'Показати або сховати лічильники'};
+for(var k in T2)$(k).title=T2[k];
+function saved(){try{var s=localStorage.getItem(KEY)||localStorage.getItem('pixel:prev');return s?JSON.parse(s):null}catch(_){return null}}
+$('bOpen').onclick=function(){var o=saved(),i=$('openInfo');i.textContent='';
+if(o&&o.d&&o.d.length&&o.d[0].length){var k=Math.max(2,Math.min(8,Math.floor(160/Math.max(o.d.length,o.d[0].length)))),c=document.createElement('canvas');c.width=o.d[0].length*k;c.height=o.d.length*k;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);o.d.forEach(function(r,y){r.forEach(function(v,x){if(v){g.fillStyle=v;g.fillRect(x*k,y*k,k,k)}})});
+var im=new Image();im.src=c.toDataURL();im.style.cssText='image-rendering:pixelated;border:3px solid var(--line);max-width:100%';i.appendChild(im);var p=document.createElement('p');p.textContent='Збережено: '+(o.t?new Date(o.t).toLocaleString('uk-UA'):'раніше')+' · '+o.d[0].length+' × '+o.d.length+(JSON.stringify(o.d)===JSON.stringify(data)?' — цей малюнок уже відкритий':'');i.appendChild(p);$('bCont').disabled=false}
+else{i.textContent='Збереженого малюнка ще немає. Можна відкрити картинку з файлу.';$('bCont').disabled=true}
+$('openModal').classList.add('on')};
+$('bCont').onclick=function(){var cur=JSON.stringify(data);if(restore()){undo.push(cur);redo=[];$('openModal').classList.remove('on');$('stPos').textContent='Малюнок відкрито'}};
+$('oClose').onclick=function(){$('openModal').classList.remove('on')};
+$('openModal').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+$('bFile').onclick=function(){$('fOpen').click()};
+$('fOpen').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var inp=this,rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+var w=im.naturalWidth,h=im.naturalHeight,cw,ch;
+if(w%12===0&&h%12===0&&w/12<=100&&h/12<=100){cw=w/12;ch=h/12}else{var f2=Math.min(1,32/Math.max(w,h));cw=Math.max(1,Math.round(w*f2));ch=Math.max(1,Math.round(h*f2))}
+var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(im,0,0);var px;try{px=g.getImageData(0,0,w,h).data}catch(_){return}
+var n=mk(cw,ch);for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){var sx=Math.min(w-1,Math.floor((x+.5)*w/cw)),sy=Math.min(h-1,Math.floor((y+.5)*h/ch)),q=(sy*w+sx)*4,r=px[q],gg=px[q+1],b=px[q+2],a=px[q+3];
+if(a<10||(r>245&&gg>245&&b>245))continue;n[y][x]='#'+[r,gg,b].map(function(v){return(v<16?'0':'')+v.toString(16)}).join('')}
+snap();data=n;S.w=cw;S.h=ch;sync();draw();$('openModal').classList.remove('on');$('stPos').textContent='Файл відкрито';inp.value=''};im.src=rd.result};rd.readAsDataURL(f)};
+window.addEventListener('pagehide',store);document.addEventListener('visibilitychange',function(){if(document.hidden)store()});
+try{var ps=localStorage.getItem(KEY);if(ps){localStorage.setItem('pixel:prev',ps);localStorage.removeItem(KEY)}}catch(_){}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}catch(_){}
+sync();draw();
+})();
+</script>
+</body>
+</html>
