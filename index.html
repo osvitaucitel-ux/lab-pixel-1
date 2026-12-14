@@ -30,6 +30,7 @@ h1 span{display:inline-block;animation:w 2s infinite}
 .ribbon{margin:0 14px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:14px;align-items:stretch;flex:1 0 auto}
 .panel{display:contents}
 #gSave{order:-2}
+#bExp,#bExpJ{display:none}
 #main .grp{order:-1}
 
 .grp{display:flex;flex-direction:column;gap:6px;padding:6px 10px;border:3px dashed var(--line);border-radius:14px}
@@ -71,6 +72,7 @@ input[type=range]{flex:1 1 80px;min-width:0}
 <button class="b" id="bClear"><span class="e">🧽</span><small>Очистити</small></button>
 </div></div>
 <div class="grp" id="gSave"><b>Збереження</b><div class="row">
+<button class="b" id="bSave" title="Зберегти: TXT, HTML або PNG"><span class="e">💾</span><small>Зберегти</small></button>
 <button class="b" id="bOpen" title="Відкрити збережений малюнок і продовжити роботу"><span class="e">📂</span><small>Відкрити</small></button>
 <button class="b" id="bExp"><span class="e">🖼️</span><small>Картинка PNG</small></button>
 <button class="b" id="bExpJ" title="Зберегти як JPG"><span class="e">📷</span><small>Картинка JPG</small></button>
@@ -114,6 +116,8 @@ input[type=range]{flex:1 1 80px;min-width:0}
 <div class="status"><span id="stSize"></span><span id="stPos">Клітинка: —</span><span id="stTool"></span><span id="stSave"></span></div>
 <div class="foot">Створено © Людмила Дроненко</div>
 </main>
+<div class="modal" id="saveModal"><div class="box" style="min-width:min(300px,86vw)"><h3 style="margin-top:0">💾 Зберегти як…</h3><div style="display:flex;flex-direction:column;gap:8px"><button class="b" id="sTxt" style="flex:0 0 auto">📝 TXT — текстовий файл</button><button class="b" id="sHtml" style="flex:0 0 auto">🌐 HTML — веб-сторінка</button><button class="b" id="sPng" style="flex:0 0 auto">🖼️ PNG — картинка</button><button class="b" id="sCancel" style="flex:0 0 auto">✖️ Скасувати</button></div></div></div>
+<div class="modal" id="outModal"><div class="box" style="min-width:min(320px,86vw)"><h3 id="outTitle" style="margin-top:0"></h3><textarea id="outText" readonly rows="8" style="width:100%;font-family:monospace;font-size:12px;display:none"></textarea><img id="outImg" alt="Малюнок" style="display:none"><p id="outHint"></p><div style="display:flex;gap:8px"><button class="b" id="bCopy" style="display:none">📋 Копіювати</button><button class="b" id="outClose">Закрити</button></div></div></div>
 <div class="modal" id="openModal"><div class="box" style="min-width:min(320px,86vw)"><h3 style="margin-top:0">📂 Відкрити малюнок</h3><div id="openInfo" style="margin-bottom:10px"></div><div style="display:flex;flex-direction:column;gap:8px"><button class="b" id="bCont" style="flex:0 0 auto">🎨 Продовжити збережений малюнок</button><button class="b" id="bFile" style="flex:0 0 auto">🖼️ Відкрити з файлу PNG або JPG</button><button class="b" id="oClose" style="flex:0 0 auto">Закрити</button></div><input type="file" id="fOpen" accept="image/*" hidden></div></div>
 <div class="modal" id="modal"><div class="box"><h3 style="margin-top:0">🖼️ Твій малюнок</h3><img id="expImg" alt="Малюнок"><p>Натисни на картинку й утримуй (або правою кнопкою миші), щоб зберегти її.</p><button class="b" id="mClose">Готово ✅</button></div></div>
 <script>
@@ -229,6 +233,27 @@ var n=mk(cw,ch);for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){var sx=Math.min(w-1,M
 if(a<10||(r>245&&gg>245&&b>245))continue;n[y][x]='#'+[r,gg,b].map(function(v){return(v<16?'0':'')+v.toString(16)}).join('')}
 snap();data=n;S.w=cw;S.h=ch;sync();draw();$('openModal').classList.remove('on');$('stPos').textContent='Файл відкрито';inp.value=''};im.src=rd.result};rd.readAsDataURL(f)};
 window.addEventListener('pagehide',store);document.addEventListener('visibilitychange',function(){if(document.hidden)store()});
+function gridTxt(){var L=['PixelLab '+S.w+'x'+S.h];data.forEach(function(r){L.push(r.map(function(v){return v||'-'}).join(' '))});return L.join('\n')}
+function gridHtml(){var t='<!DOCTYPE html>\n<html lang="uk"><head><meta charset="utf-8"><title>PixelLab</title><style>body{font-family:sans-serif;text-align:center;background:#fff3c4}table{border-collapse:collapse;margin:20px auto}td{width:16px;height:16px;padding:0;border:1px solid #ddd}</style></head><body><h1>PixelLab</h1><table>';data.forEach(function(r){t+='<tr>'+r.map(function(v){return '<td style="background:'+(v||'#fff')+'"></td>'}).join('')+'</tr>'});return t+'</table></body></html>'}
+function pngCanvas(){var k=12,c=document.createElement('canvas');c.width=S.w*k;c.height=S.h*k;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);for(var y=0;y<S.h;y++)for(var x=0;x<S.w;x++){if(data[y][x]){g.fillStyle=data[y][x];g.fillRect(x*k,y*k,k,k)}}return c}
+function dl(name,blob){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500)}
+function finish(name,blob,text,url){try{dl(name,blob)}catch(_){}
+var fr=false;try{fr=window.top!==window.self}catch(_){fr=true}
+$('stSave').textContent='💾 Файл '+name+' створено';
+if(!fr)return;
+$('outTitle').textContent='💾 '+name;var tx=$('outText'),im=$('outImg');
+if(text!==null){tx.style.display='block';tx.value=text;im.style.display='none';$('bCopy').style.display='';$('outHint').textContent='У цьому вікні неможливо завантажити файл. Скопіюй текст і збережи його у файл '+name+'.'}
+else{tx.style.display='none';$('bCopy').style.display='none';im.style.display='';im.src=url;$('outHint').textContent='Натисни на картинку й утримуй (або права кнопка миші), щоб зберегти її.'}
+$('outModal').classList.add('on')}
+function saveAs(kind){if(kind==='txt'){var t=gridTxt();finish('pixellab.txt',new Blob([t],{type:'text/plain;charset=utf-8'}),t,null)}
+else if(kind==='html'){var h=gridHtml();finish('pixellab.html',new Blob([h],{type:'text/html;charset=utf-8'}),h,null)}
+else{var c=pngCanvas(),u=c.toDataURL('image/png');c.toBlob(function(b){finish('pixellab.png',b,null,u)},'image/png')}}
+$('bSave').onclick=function(){$('saveModal').classList.add('on')};
+$('sCancel').onclick=function(){$('saveModal').classList.remove('on')};
+$('saveModal').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+[['sTxt','txt'],['sHtml','html'],['sPng','png']].forEach(function(p){$(p[0]).onclick=function(){$('saveModal').classList.remove('on');saveAs(p[1])}});
+$('outClose').onclick=function(){$('outModal').classList.remove('on')};
+$('bCopy').onclick=function(){var t=$('outText');t.select();try{navigator.clipboard.writeText(t.value).catch(function(){try{document.execCommand('copy')}catch(e){}})}catch(_){try{document.execCommand('copy')}catch(e){}}};
 try{var ps=localStorage.getItem(KEY);if(ps){localStorage.setItem('pixel:prev',ps);localStorage.removeItem(KEY)}}catch(_){}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}catch(_){}
 sync();draw();
